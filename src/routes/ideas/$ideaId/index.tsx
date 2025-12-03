@@ -25,8 +25,17 @@ export const Route = createFileRoute("/ideas/$ideaId/")({
 });
 
 function RouteComponent() {
+  ``;
   const { ideaId } = Route.useParams();
   const { data: idea } = useSuspenseQuery(ideaQueryOptions(ideaId));
 
-  return <>{idea.title}</>;
+  return (
+    <div className='p-4'>
+      <Link to='/ideas' className='text-blue-500 underline display:block'>
+        Back to ideas
+      </Link>
+      <h2 className='text-2xl font-bold'>{idea.title}</h2>
+      <p className='mt-2'>{idea.description}</p>
+    </div>
+  );
 }
