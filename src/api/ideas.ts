@@ -1,4 +1,5 @@
 import type { Idea } from "@/types/ideas";
+import type { NewIdea } from "@/types/newIdea";
 import api from "@/lib/axios";
 
 export const fetchIdea = async (ideaId: string): Promise<Idea> => {
@@ -8,5 +9,14 @@ export const fetchIdea = async (ideaId: string): Promise<Idea> => {
 
 export const fetchIdeas = async (): Promise<Idea[]> => {
   const res = await api.get("/ideas");
+  return res.data;
+};
+
+export const createIdea = async (newIdea: NewIdea): Promise<Idea> => {
+  const res = await api.post("/ideas", {
+    ...newIdea,
+    createdAt: new Date().toISOString,
+  });
+
   return res.data;
 };
