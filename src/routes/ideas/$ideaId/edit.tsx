@@ -3,15 +3,10 @@ import {
   useSuspenseQuery,
   queryOptions,
 } from "@tanstack/react-query";
-import {
-  createFileRoute,
-  useNavigate,
-  Link,
-  useParams,
-} from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { fetchIdea } from "@/api/ideas";
+import { fetchIdea, updateIdea } from "@/api/ideas";
 import type { Idea } from "@/types/ideas";
 
 const ideaQueryOptions = (id: string) =>
@@ -37,7 +32,27 @@ function IdeasEditPage() {
   const [description, setDescription] = useState(idea.description);
   const [tagsInput, setTagsInput] = useState(idea.tags.join(", "));
 
-  const handleSubmit = () => {};
+  const { mutateAsync, isPending } = useMutation({
+    mutationKey: ["ideas", ideaId],
+    mutationFn: async () =>
+      updateIdea(ideaId, {
+        title,
+        description,
+        summary,
+        tags: tagsInput
+          .split(",")
+          .map((t) => t.trim())
+          .filter(Boolean),
+      }),
+    onSuccess: () => {
+      navigate({ to: "/ideas/$ideaId", params: { ideaId } });
+    },
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await mutateAsync();
+  };
 
   return (
     <div className='space-y-6'>
@@ -116,6 +131,7 @@ function IdeasEditPage() {
             type='text'
             value={tagsInput}
             onChange={(e) => setTagsInput(e.target.value)}
+            disabled={isPending}
             className='w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-blue-500'
             placeholder='optional tags, comma separated'
           />
@@ -126,7 +142,7 @@ function IdeasEditPage() {
             type='submit'
             className='block w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded-md transition disabled:opacity-50 disabled:cursor-not-allowed'
           >
-            Update Idea
+            {isPending ? "Updating..." : "Update Idea"}
           </button>
         </div>
       </form>
